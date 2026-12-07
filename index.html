@@ -67,6 +67,11 @@ fieldset label { display: flex; align-items: center; gap: 6px; background: var(-
 .medal b { display: block; font: 700 16px/1.2 'Baloo 2', system-ui }
 .medal.off { opacity: .5 }
 .medal .ic { font-size: 20px }
+details.card summary { cursor: pointer; font-weight: 800; min-height: 28px }
+.fam { margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line) }
+.fam header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.fam header b { font: 800 19px 'Baloo 2', system-ui }
+.fam .tbl { margin-top: 8px; border: 0 }
 @media (prefers-reduced-motion: reduce) { a.g { transition: none } }
 </style>
 </head>
@@ -79,6 +84,20 @@ fieldset label { display: flex; align-items: center; gap: 6px; background: var(-
 <main id="list"></main>
 
 <section id="detail"></section>
+
+<h2>Familia</h2>
+<p class="muted" id="famInfo"></p>
+<div id="family"></div>
+<details class="card" id="syncBox">
+  <summary>Conectar con la Hoja de Google</summary>
+  <form id="fSync" autocomplete="off">
+    <p class="muted">Pon aquí la dirección de la aplicación web de tu Hoja y el código familiar. Hay que hacerlo una vez en cada móvil.</p>
+    <p><input type="text" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Dirección de la Hoja" style="max-width:100%"></p>
+    <p><input type="text" id="syncCode" placeholder="Código familiar" aria-label="Código familiar"></p>
+    <p class="err" id="syncErr" role="alert"></p>
+    <div class="row"><button type="submit" class="main">Guardar y sincronizar</button><button type="button" id="bSyncOff">Desconectar este móvil</button></div>
+  </form>
+</details>
 
 <h2>Jugador nuevo</h2>
 <form class="card" id="fNew" autocomplete="off">

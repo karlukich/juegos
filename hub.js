@@ -145,11 +145,12 @@ document.addEventListener('click', e => {
   if (b.id === 'bRenNo') { renaming = false; render() }
   if (b.id === 'bDel') { confirmDel = true; renaming = false; render(); $('bDelYes').focus() }
   if (b.id === 'bDelNo') { confirmDel = false; render() }
-  if (b.id === 'bDelYes') { const n = who; deletePlayer(n); confirmDel = false; who = null; render(); msg(`${n} se ha borrado.`) }
+  if (b.id === 'bDelYes') { const n = who; deletePlayer(n); confirmDel = false; who = null; render(); msg(`${n} se ha borrado.`); if (cloudCfg()) cloud({ accion: 'borrar', jugador: n }).then(() => sync(true), () => {}) }
   if (b.id === 'bExport') exportAll();
   if (b.id === 'bImport') $('fImport').click();
 });
 document.addEventListener('submit', e => {
+  if (e.target.id === 'fSync') return;
   e.preventDefault();
   if (e.target.id === 'fNew') {
     const name = clean($('newName').value), mode = new FormData(e.target).get('mode') || 'facil';
@@ -164,6 +165,7 @@ document.addEventListener('submit', e => {
     if (to === who) { renaming = false; return render() }
     if (nameTaken(to, who)) return $('renErr').textContent = 'Ese nombre ya existe.';
     const from = who; renamePlayer(from, to); who = to; renaming = false; render(); msg(`${from} ahora se llama ${to} en todos los juegos.`);
+    if (cloudCfg()) cloud({ accion: 'borrar', jugador: from }).then(() => sync(true), () => {});
   }
 });
 
@@ -186,6 +188,63 @@ $('fImport').addEventListener('change', async e => {
     who = null; render(); msg(`Copia recuperada: ${ok.length} datos.`);
   } catch { msg('Ese archivo no es una copia de los juegos.') }
 });
-addEventListener('pageshow', render); // al volver de un juego con «atrás», los datos pueden haber cambiado
+
+// ---- nube: Hoja de Google del usuario (sync/apps-script.gs). Se envía un resumen por jugador y juego, no los datos de partida.
+const cloudCfg = () => get('juegos.sync', null);
+const device = () => { let d = get('juegos.device', null); if (!d) { d = 'm-' + Math.random().toString(36).slice(2, 10); set('juegos.device', d) } return d };
+const localRows = () => allPlayers().flatMap(n => GAMES.map(g => ({ g, p: progress(g, n), n })).filter(x => x.p)
+  .map(({ g, p, n }) => ({ jugador: n, juego: g.key, modo: p.mode, nivel: p.level, estrellas: p.stars, medallas: p.medals, racha: p.streak, retoHoy: p.today })));
+async function cloud(body) {
+  const c = cloudCfg(); if (!c) return null;
+  // text/plain: petición simple sin preflight, que es lo que acepta Apps Script
+  const r = await fetch(c.url, { method: 'POST', body: JSON.stringify({ codigo: c.code, dispositivo: device(), ...body }) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error'); return j;
+}
+let lastSync = 0, famState = '';
+async function sync(force) {
+  if (!cloudCfg() || (!force && Date.now() - lastSync < 20000)) return renderFamily();
+  lastSync = Date.now(); famState = 'Sincronizando…'; renderFamily();
+  try { await cloud({ filas: localRows() }); const j = await cloud({ accion: 'leer' }); set('juegos.cloud', { at: Date.now(), filas: j.filas }); famState = '' }
+  catch (e) { famState = e.message === 'codigo' ? 'El código familiar no es correcto.' : 'Sin conexión con la Hoja; se reintentará al volver al menú.' }
+  renderFamily();
+}
+let famDel = null;
+function renderFamily() {
+  const c = cloudCfg(), data = get('juegos.cloud', null);
+  $('syncUrl').value ||= c?.url || ''; $('syncCode').value ||= c?.code || '';
+  if (!c) { $('famInfo').textContent = 'Conecta el menú con tu Hoja de Google para ver aquí el progreso de toda la familia, juegue en el móvil que juegue.'; $('family').innerHTML = ''; return }
+  $('famInfo').textContent = famState || (data ? `Actualizado ${new Date(data.at).toLocaleString('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}.` : '');
+  if (!data) return;
+  // por jugador y juego, lo mejor de todos sus móviles
+  const by = {};
+  for (const f of data.filas) { const p = by[f.jugador] ||= { games: {}, last: '' }, g = p.games[f.juego] ||= { nivel: 0, estrellas: 0, medallas: 0, racha: 0, hoy: false };
+    g.nivel = Math.max(g.nivel, +f.nivel || 0); g.estrellas = Math.max(g.estrellas, +f.estrellas || 0); g.medallas = Math.max(g.medallas, +f.medallas || 0);
+    g.racha = Math.max(g.racha, +f.racha || 0); g.hoy ||= f.retoHoy === 'sí'; if (f.actualizado > p.last) p.last = f.actualizado }
+  const names = Object.keys(by).sort((a, b) => by[b].last.localeCompare(by[a].last));
+  $('family').innerHTML = names.length ? names.map(n => { const p = by[n], gs = GAMES.filter(g => p.games[g.key]), tot = gs.reduce((a, g) => a + p.games[g.key].estrellas, 0);
+    return `<div class="fam"><header>${avatar(n)}<b>${esc(n)}</b><span class="muted">${tot} ★ · ${gs.length} juego${gs.length === 1 ? '' : 's'} · ${p.last ? 'visto ' + new Date(p.last).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span></header>
+      <table class="tbl"><thead><tr><th>Juego</th><th>Nivel</th><th>★</th><th>Racha</th><th>Hoy</th></tr></thead><tbody>
+      ${gs.map(g => { const x = p.games[g.key]; return `<tr><td>${g.name}</td><td>${x.nivel}</td><td>${x.estrellas}</td><td>${x.racha ? x.racha + ' d' : '–'}</td><td>${x.hoy ? '✓' : ''}</td></tr>` }).join('')}</tbody></table>
+      ${famDel === n ? `<div class="confirm" role="alertdialog" aria-label="Confirmar"><p>Se quitará a <b>${esc(n)}</b> de la Hoja. ${allPlayers().includes(n) ? 'En este móvil sigue existiendo: bórralo también abajo, en «Gestionar», o volverá a aparecer.' : 'Si existe en otro móvil, volverá a aparecer cuando ese móvil abra el menú; bórralo allí desde «Gestionar».'}</p>
+        <div class="row"><button type="button" class="main" data-famyes="${esc(n)}">Sí, quitar</button><button type="button" data-famno="1">No</button></div></div>`
+        : `<div class="row"><button type="button" data-famdel="${esc(n)}">Quitar de la lista</button></div>`}</div>` }).join('')
+    : '<p class="muted">Todavía no hay nadie en la Hoja.</p>';
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.famdel) { famDel = b.dataset.famdel; renderFamily() }
+  if (b.dataset.famno) { famDel = null; renderFamily() }
+  if (b.dataset.famyes) { const n = b.dataset.famyes; famDel = null; try { await cloud({ accion: 'borrar', jugador: n }); msg(`${n} se ha quitado de la Hoja.`) } catch { msg('No se ha podido quitar: sin conexión con la Hoja.') } sync(true) }
+  if (b.id === 'bSyncOff') { LS.removeItem('juegos.sync'); LS.removeItem('juegos.cloud'); $('syncUrl').value = $('syncCode').value = ''; renderFamily(); msg('Este móvil ya no envía ni ve el progreso de la familia.') }
+});
+$('fSync').addEventListener('submit', e => {
+  e.preventDefault(); e.stopPropagation();
+  const url = $('syncUrl').value.trim(), code = $('syncCode').value.trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) return $('syncErr').textContent = 'La dirección debe ser la de la aplicación web: https://script.google.com/macros/s/…/exec';
+  if (!code) return $('syncErr').textContent = 'Escribe el código familiar.';
+  $('syncErr').textContent = ''; set('juegos.sync', { url, code }); $('syncBox').open = false; sync(true);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync() });
+addEventListener('pageshow', () => { render(); sync() }); // al volver de un juego con «atrás», los datos pueden haber cambiado
 render();
 }
