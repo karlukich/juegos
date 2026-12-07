@@ -12,44 +12,175 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap">
 <style>
-:root { --bg: #f6f1ea; --card: #fff; --ink: #2a2140; --sub: #6b6280; --line: #e7dfd3 }
-@media (prefers-color-scheme: dark) { :root { --bg: #1d1730; --card: #2a2140; --ink: #f3eefc; --sub: #b4aac8; --line: #3a3054 } }
+:root { --bg: #f6f1ea; --card: #fff; --ink: #2a2140; --sub: #6b6280; --line: #e7dfd3; --chip: #efe8f7; --accent: #E64980; --on: #fff; --ok: #2f9e44 }
+@media (prefers-color-scheme: dark) { :root { --bg: #1d1730; --card: #2a2140; --ink: #f3eefc; --sub: #b4aac8; --line: #3a3054; --chip: #3a3054; --accent: #F06595; --ok: #69db7c } }
 * { box-sizing: border-box }
 body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink); font: 600 16px/1.4 Nunito, system-ui, sans-serif;
-  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)) }
-h1 { font: 800 40px/1 'Baloo 2', system-ui; margin: 8px 0 4px; text-align: center;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom)) }
+.wrap { max-width: 560px; margin: 0 auto }
+h1 { font: 800 40px/1 'Baloo 2', system-ui; margin: 6px 0 14px; text-align: center;
   background: linear-gradient(90deg, #F06595, #FF922B, #4C8DFF); -webkit-background-clip: text; background-clip: text; color: transparent }
-p.sub { margin: 0 0 24px; text-align: center; color: var(--sub) }
-main { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px }
-a.g { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 12px 16px; background: var(--card); border: 1px solid var(--line);
+h2 { font: 800 22px/1.1 'Baloo 2', system-ui; margin: 28px 0 10px }
+.muted { color: var(--sub); font-size: 14px }
+button { font: 700 15px Nunito, system-ui; color: var(--ink); background: var(--chip); border: 0; border-radius: 999px; min-height: 44px; padding: 0 16px; cursor: pointer }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid #4C8DFF; outline-offset: 2px }
+button.main { background: var(--accent); color: var(--on) }
+/* jugadores */
+.players { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none }
+.players button { display: flex; align-items: center; gap: 8px; padding: 4px 16px 4px 4px; flex: none }
+.players button[aria-pressed="true"] { background: var(--accent); color: var(--on) }
+.av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 800 17px 'Baloo 2'; flex: none }
+.today { margin: 12px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); display: flex; align-items: center; gap: 12px }
+.today b { font: 800 24px 'Baloo 2'; white-space: nowrap }
+/* juegos */
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; margin-top: 14px }
+a.g { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 10px 14px; background: var(--card); border: 1px solid var(--line);
   border-radius: 22px; color: inherit; text-decoration: none; text-align: center; box-shadow: 0 2px 10px #0000000f; transition: transform .15s }
 a.g:active { transform: scale(.96) }
-a.g:focus-visible { outline: 3px solid #4C8DFF; outline-offset: 2px }
-a.g img { width: 76px; height: 76px; border-radius: 20px }
-a.g b { font: 700 19px/1.1 'Baloo 2', system-ui }
+a.g img { width: 72px; height: 72px; border-radius: 19px }
+a.g b { font: 700 18px/1.1 'Baloo 2', system-ui }
 a.g small { color: var(--sub); font-size: 13px; line-height: 1.3 }
+a.g .prog { font-size: 13px; font-weight: 800; background: var(--chip); border-radius: 999px; padding: 3px 10px }
+a.g .done { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; font-size: 15px }
+/* tabla de progreso */
+.tbl { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 16px; overflow: hidden; border: 1px solid var(--line); font-size: 14px }
+.tbl th, .tbl td { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums }
+.tbl th:first-child, .tbl td:first-child { text-align: left }
+.tbl th { font-size: 12px; color: var(--sub); font-weight: 800 }
+.tbl tr:last-child td { border-bottom: 0 }
+.tbl tfoot td { font-weight: 800 }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px }
+.confirm { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--accent) }
+.note { margin-top: 10px; font-size: 14px }
 @media (prefers-reduced-motion: reduce) { a.g { transition: none } }
 </style>
 </head>
 <body>
+<div class="wrap">
 <h1>Juegos</h1>
-<p class="sub">Elige uno y a jugar</p>
+<div class="players" id="players" role="group" aria-label="Quién juega"></div>
+<div class="today" id="today"></div>
 <main id="list"></main>
+
+<section id="detail"></section>
+
+<h2>Copia de seguridad</h2>
+<p class="muted">Guarda en un archivo todos los jugadores y puntuaciones de todos los juegos, por si cambias de móvil o se borran los datos del navegador.</p>
+<div class="row">
+  <button type="button" id="bExport">Guardar copia</button>
+  <button type="button" id="bImport">Recuperar copia</button>
+  <input type="file" id="fImport" accept=".json,application/json" hidden>
+</div>
+<p class="note" id="bkMsg" role="status"></p>
+</div>
 <script>
-// los juegos marcan con esto que hay que enseñar el botón «Juegos» para volver aquí (mismo origen, misma pestaña)
-try { sessionStorage.hub = '1' } catch (e) {}
+// Juegos: menú común. Todos los juegos viven en el mismo origen (karlukich.github.io), así que se leen sus datos de localStorage.
 const GAMES = [
-  ['flechas-fuera', 'Flechas Fuera', 'Saca las flechas sin que choquen'],
-  ['gotas-de-color', 'Gotas de Color', 'Ordena los colores en sus tubos'],
-  ['paso-pipo', '¡Paso, Pipo!', 'Aparta los barcos y lleva a Pipo a casa'],
-  ['flores-en-fila', 'Flores en Fila', 'Planta y cosecha filas de flores'],
-  ['tres-puntadas', 'Tres Puntadas', 'Junta tres fichas iguales'],
-  ['bibliobus-de-tilde', 'El Bibliobús de Tilde', 'Busca las palabras escondidas'],
-  ['bordado-secreto', 'Bordado Secreto', 'Descubre el dibujo con los números'],
+  { key: 'flechas', repo: 'flechas-fuera', name: 'Flechas Fuera', desc: 'Saca las flechas sin que choquen' },
+  { key: 'gotas', repo: 'gotas-de-color', name: 'Gotas de Color', desc: 'Ordena los colores en sus tubos' },
+  { key: 'atasco', repo: 'paso-pipo', name: '¡Paso, Pipo!', desc: 'Aparta los barcos y lleva a Pipo a casa' },
+  { key: 'bloques', repo: 'flores-en-fila', name: 'Flores en Fila', desc: 'Planta y cosecha filas de flores' },
+  { key: 'trio', repo: 'tres-puntadas', name: 'Tres Puntadas', desc: 'Junta tres fichas iguales' },
+  { key: 'sopa', repo: 'bibliobus-de-tilde', name: 'El Bibliobús de Tilde', desc: 'Busca las palabras escondidas' },
+  { key: 'pinta', repo: 'bordado-secreto', name: 'Bordado Secreto', desc: 'Descubre el dibujo con los números' },
 ];
-list.innerHTML = GAMES.map(([r, n, d]) => `<a class="g" href="../${r}/"><img src="../${r}/icon-192.png" alt=""><b>${n}</b><small>${d}</small></a>`).join('');
+const MODES = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
+const $ = id => document.getElementById(id);
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// días AAAAMMDD, igual que en los juegos
+const dayKey = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const dayBefore = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+function streak(days) { const s = new Set(days); let d = new Date(), n = 0; if (!s.has(dayKey(d))) d = dayBefore(d); while (s.has(dayKey(d))) { n++; d = dayBefore(d) } return n }
+const hue = name => [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+const avatar = name => `<span class="av" style="background:hsl(${hue(name)} 65% 52%)" aria-hidden="true">${esc(name.trim()[0]?.toUpperCase() || '?')}</span>`;
+
+// progreso de un jugador en un juego (null si no tiene perfil allí)
+function progress(g, name) {
+  if (!get(g.key + '.profiles', []).includes(name)) return null;
+  const p = k => get(`${g.key}.p.${name}.${k}`, null);
+  const days = [...(p('days') || [])], daily = p('daily'); if (daily && !days.includes(daily)) days.push(daily);
+  return { mode: MODES[p('mode')] || 'Fácil', level: p('max') || 1, stars: Object.values(p('stars') || {}).reduce((a, x) => a + x, 0),
+    medals: (p('medals') || []).length, streak: streak(days), today: days.includes(dayKey(new Date())) };
+}
+const allPlayers = () => [...new Set(GAMES.flatMap(g => get(g.key + '.profiles', [])))];
+let who = null, confirmDel = false;
+
+function render() {
+  const players = allPlayers();
+  if (!players.includes(who)) who = players.includes(get('juegos.current', '')) ? get('juegos.current', '') : players[0] || null;
+  $('players').innerHTML = players.length
+    ? players.map(n => `<button type="button" aria-pressed="${n === who}" data-p="${esc(n)}">${avatar(n)}${esc(n)}</button>`).join('')
+    : '<p class="muted">Todavía no hay jugadores. Entra en cualquier juego y crea uno.</p>';
+  const rows = GAMES.map(g => ({ g, p: who ? progress(g, who) : null }));
+  const done = rows.filter(r => r.p?.today).length, have = rows.filter(r => r.p).length;
+  $('today').hidden = !who;
+  $('today').innerHTML = who ? `<b>${done} / ${have}</b><span>retos diarios hechos hoy${have < GAMES.length ? ` <span class="muted">(en los juegos donde ${esc(who)} tiene perfil)</span>` : ''}</span>` : '';
+  $('list').innerHTML = rows.map(({ g, p }) => `<a class="g" href="../${g.repo}/" data-key="${g.key}">
+    ${p?.today ? '<span class="done" aria-label="Reto de hoy hecho">✓</span>' : ''}
+    <img src="../${g.repo}/icon-192.png" alt=""><b>${g.name}</b>
+    ${p ? `<span class="prog">Nivel ${p.level} · ${p.stars} ★</span>` : `<small>${g.desc}</small>`}</a>`).join('');
+  // detalle del jugador
+  const tot = rows.reduce((a, { p }) => p ? { stars: a.stars + p.stars, medals: a.medals + p.medals } : a, { stars: 0, medals: 0 });
+  $('detail').innerHTML = !who ? '' : `<h2>Progreso de ${esc(who)}</h2>
+    <table class="tbl"><thead><tr><th>Juego</th><th>Modo</th><th>Nivel</th><th>★</th><th>Medallas</th><th>Racha</th></tr></thead><tbody>
+    ${rows.map(({ g, p }) => `<tr><td>${g.name}</td>${p ? `<td>${p.mode}</td><td>${p.level}</td><td>${p.stars}</td><td>${p.medals}</td><td>${p.streak ? p.streak + ' d' : '–'}</td>` : '<td colspan="5" class="muted">sin perfil</td>'}</tr>`).join('')}
+    </tbody><tfoot><tr><td>Total</td><td></td><td></td><td>${tot.stars}</td><td>${tot.medals}</td><td></td></tr></tfoot></table>
+    ${players.length > 1 ? ranking(players) : ''}
+    <div class="row"><button type="button" id="bDel">Borrar a ${esc(who)} de todos los juegos</button></div>
+    ${confirmDel ? `<div class="confirm" role="alertdialog" aria-label="Confirmar borrado"><p>Se borrará todo el progreso de <b>${esc(who)}</b> en ${have} juego${have === 1 ? '' : 's'}. No se puede deshacer, salvo que tengas una copia guardada.</p>
+      <div class="row"><button type="button" class="main" id="bDelYes">Sí, borrar</button><button type="button" id="bDelNo">No</button></div></div>` : ''}`;
+}
+// clasificación por estrellas totales entre todos los jugadores
+function ranking(players) {
+  const r = players.map(n => ({ n, s: GAMES.reduce((a, g) => a + (progress(g, n)?.stars || 0), 0) })).sort((a, b) => b.s - a.s);
+  return `<h2>Clasificación</h2><table class="tbl"><tbody>${r.map((x, i) => `<tr><td>${i + 1}. ${esc(x.n)}</td><td>${x.s} ★</td></tr>`).join('')}</tbody></table>`;
+}
+function deletePlayer(name) {
+  for (const g of GAMES) {
+    const list = get(g.key + '.profiles', []); if (!list.includes(name)) continue;
+    const pre = `${g.key}.p.${name}.`;
+    Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k));
+    const rest = list.filter(n => n !== name); set(g.key + '.profiles', rest);
+    if (get(g.key + '.current', null) === name) rest.length ? set(g.key + '.current', rest[0]) : localStorage.removeItem(g.key + '.current');
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, a.g'); if (!b) return;
+  if (b.dataset.p !== undefined) { who = b.dataset.p; set('juegos.current', who); confirmDel = false; return render() }
+  if (b.matches('a.g') && who && get(b.dataset.key + '.profiles', []).includes(who)) set(b.dataset.key + '.current', who); // entra con el jugador elegido
+  if (b.id === 'bDel') { confirmDel = true; render(); $('bDelYes').focus() }
+  if (b.id === 'bDelNo') { confirmDel = false; render() }
+  if (b.id === 'bDelYes') { const n = who; deletePlayer(n); confirmDel = false; who = null; render(); $('bkMsg').textContent = `${n} se ha borrado.` }
+  if (b.id === 'bExport') exportAll();
+  if (b.id === 'bImport') $('fImport').click();
+});
+
+const PREFIXES = [...GAMES.map(g => g.key + '.'), 'juegos.'];
+function exportAll() {
+  const data = {}; Object.keys(localStorage).filter(k => PREFIXES.some(p => k.startsWith(p))).forEach(k => data[k] = localStorage.getItem(k));
+  const blob = new Blob([JSON.stringify({ juegos: 1, fecha: new Date().toISOString(), data }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `juegos-copia-${dayKey(new Date())}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $('bkMsg').textContent = `Copia guardada (${Object.keys(data).length} datos).`;
+}
+$('fImport').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.juegos !== 1 || typeof j.data !== 'object') throw 0;
+    // solo claves de nuestros juegos y valores de texto: un archivo ajeno no puede escribir otra cosa
+    const ok = Object.entries(j.data).filter(([k, v]) => PREFIXES.some(p => k.startsWith(p)) && typeof v === 'string');
+    ok.forEach(([k, v]) => localStorage.setItem(k, v));
+    who = null; render(); $('bkMsg').textContent = `Copia recuperada: ${ok.length} datos.`;
+  } catch { $('bkMsg').textContent = 'Ese archivo no es una copia de los juegos.' }
+});
+addEventListener('pageshow', render); // al volver de un juego con «atrás», los datos pueden haber cambiado
+render();
 </script>
 </body>
 </html>
