@@ -193,7 +193,9 @@ $('fImport').addEventListener('change', async e => {
 const SERVER = 'https://script.google.com/macros/s/AKfycbxzCYbSyQXsb1lJbNSUzteRSChC5XWqLWp1dfdu3lg2CasAA2Jqh-81FKIPEFqefX6U/exec';
 const cloudCfg = () => { const c = get('juegos.sync', null); return c?.code ? { url: c.url || SERVER, code: c.code } : null };
 // enlace de invitación: …/juegos/#codigo=XXXX guarda el código en este móvil (el # no viaja a ningún servidor) y se borra de la barra
-{ const m = /[#&]codigo=([^&]+)/.exec(location.hash); if (m) { set('juegos.sync', { url: SERVER, code: decodeURIComponent(m[1]) }); history.replaceState(null, '', location.pathname) } }
+function applyInvite() { const m = /[#&]codigo=([^&]+)/.exec(location.hash); if (!m) return false; set('juegos.sync', { url: SERVER, code: decodeURIComponent(m[1]) }); history.replaceState(null, '', location.pathname); return true }
+applyInvite();
+addEventListener('hashchange', () => { if (applyInvite()) sync(true) });
 const device = () => { let d = get('juegos.device', null); if (!d) { d = 'm-' + Math.random().toString(36).slice(2, 10); set('juegos.device', d) } return d };
 const localRows = () => allPlayers().flatMap(n => GAMES.map(g => ({ g, p: progress(g, n), n })).filter(x => x.p)
   .map(({ g, p, n }) => ({ jugador: n, juego: g.key, modo: p.mode, nivel: p.level, estrellas: p.stars, medallas: p.medals, racha: p.streak, retoHoy: p.today })));
