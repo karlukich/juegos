@@ -4,12 +4,17 @@ const CODIGO = 'CAMBIA-ESTE-CODIGO';
 const HOJA = 'Progreso';
 const COLS = ['dispositivo', 'jugador', 'juego', 'modo', 'nivel', 'estrellas', 'medallas', 'racha', 'retoHoy', 'actualizado'];
 
+// La Hoja se crea sola la primera vez (proyecto independiente) o se usa la Hoja a la que está unido el script.
 function hoja_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const props = PropertiesService.getScriptProperties();
+  let ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) { const id = props.getProperty('HOJA_ID'); ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Juegos – progreso'); props.setProperty('HOJA_ID', ss.getId()) }
   let sh = ss.getSheetByName(HOJA);
   if (!sh) { sh = ss.insertSheet(HOJA); sh.appendRow(COLS); sh.setFrozenRows(1) }
   return sh;
 }
+// ejecútala una vez desde el editor para autorizar y crear la Hoja; muestra su dirección en el registro
+function preparar() { Logger.log(hoja_().getParent().getUrl()) }
 const salida_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 const corto_ = (v, n) => String(v == null ? '' : v).slice(0, n);
 

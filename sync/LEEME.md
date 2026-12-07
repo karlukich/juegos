@@ -2,7 +2,7 @@
 
 Así el menú guarda el progreso de cada jugador en tu Hoja y lo puedes ver desde cualquier móvil.
 
-1. En Google Drive crea una **Hoja de cálculo** nueva, por ejemplo «Juegos – progreso».
+1. (Ya hecho por Claude: proyecto «Juegos - servidor» en la cuenta de Carlos, que crea la Hoja «Juegos – progreso».) Para montarlo de nuevo: crea un proyecto en script.google.com.
 2. Menú **Extensiones › Apps Script**. Borra lo que haya y pega el contenido de `apps-script.gs`.
 3. En la línea `const CODIGO = 'CAMBIA-ESTE-CODIGO';` pon tu código familiar entre las comillas. Guarda con el disquete.
 4. Botón **Implementar › Nueva implementación**. En el engranaje elige **Aplicación web**.

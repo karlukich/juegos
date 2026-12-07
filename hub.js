@@ -190,7 +190,10 @@ $('fImport').addEventListener('change', async e => {
 });
 
 // ---- nube: Hoja de Google del usuario (sync/apps-script.gs). Se envía un resumen por jugador y juego, no los datos de partida.
-const cloudCfg = () => get('juegos.sync', null);
+const SERVER = 'https://script.google.com/macros/s/AKfycbxzCYbSyQXsb1lJbNSUzteRSChC5XWqLWp1dfdu3lg2CasAA2Jqh-81FKIPEFqefX6U/exec';
+const cloudCfg = () => { const c = get('juegos.sync', null); return c?.code ? { url: c.url || SERVER, code: c.code } : null };
+// enlace de invitación: …/juegos/#codigo=XXXX guarda el código en este móvil (el # no viaja a ningún servidor) y se borra de la barra
+{ const m = /[#&]codigo=([^&]+)/.exec(location.hash); if (m) { set('juegos.sync', { url: SERVER, code: decodeURIComponent(m[1]) }); history.replaceState(null, '', location.pathname) } }
 const device = () => { let d = get('juegos.device', null); if (!d) { d = 'm-' + Math.random().toString(36).slice(2, 10); set('juegos.device', d) } return d };
 const localRows = () => allPlayers().flatMap(n => GAMES.map(g => ({ g, p: progress(g, n), n })).filter(x => x.p)
   .map(({ g, p, n }) => ({ jugador: n, juego: g.key, modo: p.mode, nivel: p.level, estrellas: p.stars, medallas: p.medals, racha: p.streak, retoHoy: p.today })));
@@ -211,8 +214,8 @@ async function sync(force) {
 let famDel = null;
 function renderFamily() {
   const c = cloudCfg(), data = get('juegos.cloud', null);
-  $('syncUrl').value ||= c?.url || ''; $('syncCode').value ||= c?.code || '';
-  if (!c) { $('famInfo').textContent = 'Conecta el menú con tu Hoja de Google para ver aquí el progreso de toda la familia, juegue en el móvil que juegue.'; $('family').innerHTML = ''; return }
+  $('syncUrl').value ||= c?.url || SERVER; $('syncCode').value ||= c?.code || '';
+  if (!c) { $('famInfo').textContent = 'Escribe el código familiar en «Conectar» para ver aquí el progreso de toda la familia, juegue en el móvil que juegue.'; $('family').innerHTML = ''; return }
   $('famInfo').textContent = famState || (data ? `Actualizado ${new Date(data.at).toLocaleString('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}.` : '');
   if (!data) return;
   // por jugador y juego, lo mejor de todos sus móviles
