@@ -191,7 +191,8 @@ $('fImport').addEventListener('change', async e => {
 
 // ---- nube: Hoja de Google del usuario (sync/apps-script.gs). Se envía un resumen por jugador y juego, no los datos de partida.
 const SERVER = 'https://script.google.com/macros/s/AKfycbxzCYbSyQXsb1lJbNSUzteRSChC5XWqLWp1dfdu3lg2CasAA2Jqh-81FKIPEFqefX6U/exec';
-const cloudCfg = () => { const c = get('juegos.sync', null); return c?.code ? { url: c.url || SERVER, code: c.code } : null };
+const FAMILY = 'tilde-8159'; // el código va puesto: cualquier móvil que abra el menú entra en la familia
+const cloudCfg = () => { const c = get('juegos.sync', null); return c?.off ? null : { url: c?.url || SERVER, code: c?.code || FAMILY } };
 // enlace de invitación: …/juegos/#codigo=XXXX guarda el código en este móvil (el # no viaja a ningún servidor) y se borra de la barra
 function applyInvite() { const m = /[#&]codigo=([^&]+)/.exec(location.hash); if (!m) return false; set('juegos.sync', { url: SERVER, code: decodeURIComponent(m[1]) }); history.replaceState(null, '', location.pathname); return true }
 applyInvite();
@@ -241,7 +242,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.famdel) { famDel = b.dataset.famdel; renderFamily() }
   if (b.dataset.famno) { famDel = null; renderFamily() }
   if (b.dataset.famyes) { const n = b.dataset.famyes; famDel = null; try { await cloud({ accion: 'borrar', jugador: n }); msg(`${n} se ha quitado de la Hoja.`) } catch { msg('No se ha podido quitar: sin conexión con la Hoja.') } sync(true) }
-  if (b.id === 'bSyncOff') { LS.removeItem('juegos.sync'); LS.removeItem('juegos.cloud'); $('syncUrl').value = $('syncCode').value = ''; renderFamily(); msg('Este móvil ya no envía ni ve el progreso de la familia.') }
+  if (b.id === 'bSyncOff') { set('juegos.sync', { off: true }); LS.removeItem('juegos.cloud'); $('syncUrl').value = $('syncCode').value = ''; renderFamily(); msg('Este móvil ya no envía ni ve el progreso de la familia.') }
 });
 $('fSync').addEventListener('submit', e => {
   e.preventDefault(); e.stopPropagation();
