@@ -73,6 +73,7 @@ details.card summary { cursor: pointer; font-weight: 800; min-height: 28px }
 .fam header b { font: 800 19px 'Baloo 2', system-ui }
 .fam .tbl { margin-top: 8px; border: 0 }
 @media (prefers-reduced-motion: reduce) { a.g { transition: none } }
+#connectTip{display:block;margin-bottom:12px}#connectTip[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -81,6 +82,7 @@ details.card summary { cursor: pointer; font-weight: 800; min-height: 28px }
 <div class="players" id="players" role="group" aria-label="Quién juega"></div>
 <div class="today" id="today"></div>
 <div id="warn"></div>
+<a id="connectTip" class="card" href="#syncBox" hidden style="text-decoration:none;color:inherit;font-weight:600">👪 Conecta este móvil con la familia: toca aquí y escribe el código familiar</a>
 <main id="list"></main>
 
 <section id="detail"></section>

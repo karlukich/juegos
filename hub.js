@@ -217,6 +217,7 @@ let famDel = null;
 function renderFamily() {
   const c = cloudCfg(), data = get('juegos.cloud', null);
   $('syncUrl').value ||= c?.url || SERVER; $('syncCode').value ||= c?.code || '';
+  $('connectTip').hidden = !!c; if (!c) $('syncBox').open = true;
   if (!c) { $('famInfo').textContent = 'Escribe el código familiar en «Conectar» para ver aquí el progreso de toda la familia, juegue en el móvil que juegue.'; $('family').innerHTML = ''; return }
   $('famInfo').textContent = famState || (data ? `Actualizado ${new Date(data.at).toLocaleString('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}.` : '');
   if (!data) return;
