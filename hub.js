@@ -9,6 +9,7 @@ const GAMES = [
   { key: 'sopa', repo: 'bibliobus-de-tilde', name: 'El Bibliobús de Tilde', desc: 'Busca las palabras escondidas' },
   { key: 'pinta', repo: 'bordado-secreto', name: 'Bordado Secreto', desc: 'Descubre el dibujo con los números' },
   { key: 'ordena', repo: 'todo-en-su-sitio', name: 'Todo en su Sitio', desc: 'Ordena la casa antes de la visita' },
+  { key: 'pompas', repo: 'pompas-de-palabras', name: 'Pompas de Palabras', desc: 'Junta las palabras de la misma familia' },
 ];
 const MODES = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
 const isNode = typeof window === 'undefined';
