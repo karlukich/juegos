@@ -10,6 +10,14 @@ const GAMES = [
   { key: 'pinta', repo: 'bordado-secreto', name: 'Bordado Secreto', desc: 'Descubre el dibujo con los números' },
   { key: 'ordena', repo: 'todo-en-su-sitio', name: 'Todo en su Sitio', desc: 'Ordena la casa antes de la visita' },
   { key: 'pompas', repo: 'pompas-de-palabras', name: 'Pompas de Palabras', desc: 'Junta las palabras de la misma familia' },
+  { key: 'cinta', repo: 'cinta-de-la-merceria', name: 'La Cinta de la Mercería', desc: 'Borda el dibujo con los ovillos de la cinta' },
+  { key: 'huerto', repo: 'huerto-que-crece', name: 'El Huerto que Crece', desc: 'Junta plantas iguales y cumple los pedidos' },
+  { key: 'tornillos', repo: 'tornillos-y-tuercas', name: 'Tornillos y Tuercas', desc: 'Saca los tornillos y guárdalos por colores' },
+  { key: 'corro', repo: 'letras-en-corro', name: 'Letras en Corro', desc: 'Une las letras y llena el crucigrama' },
+  { key: 'diferencias', repo: 'siete-diferencias', name: 'Las Siete Diferencias', desc: 'Encuentra lo que cambia entre los dos dibujos' },
+  { key: 'solitario', repo: 'solitario-del-jardin', name: 'Solitario del Jardín', desc: 'Limpia el tablero carta a carta' },
+  { key: 'cuadros', repo: 'cuadros-escondidos', name: 'Cuadros Escondidos', desc: 'Descubre el dibujo con las pistas de números' },
+  { key: 'ovillos', repo: 'ovillos-liados', name: 'Ovillos Liados', desc: 'Desenreda la lana sin que se crucen los hilos' },
 ];
 const MODES = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
 const isNode = typeof window === 'undefined';
