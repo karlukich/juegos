@@ -1,22 +1,22 @@
 // Juegos: menú común. Todos los juegos viven en el mismo origen (karlukich.github.io), así que se leen y escriben sus datos de localStorage
 // con el mismo formato que usan ellos: <clave>.profiles, <clave>.current y <clave>.p.<nombre>.<dato>.
 const GAMES = [
-  { key: 'flechas', repo: 'flechas-fuera', name: 'Flechas Fuera', desc: 'Saca las flechas sin que choquen' },
-  { key: 'gotas', repo: 'gotas-de-color', name: 'Gotas de Color', desc: 'Ordena los colores en sus tubos' },
+  { key: 'flechas', repo: 'flechas-fuera', name: 'Flechazo', desc: 'Saca las flechas sin que choquen' },
+  { key: 'gotas', repo: 'gotas-de-color', name: 'Tarros de Arcoíris', desc: 'Ordena los colores en sus tubos' },
   { key: 'atasco', repo: 'paso-pipo', name: '¡Paso, Pipo!', desc: 'Aparta los barcos y lleva a Pipo a casa' },
-  { key: 'bloques', repo: 'flores-en-fila', name: 'Flores en Fila', desc: 'Planta y cosecha filas de flores' },
-  { key: 'trio', repo: 'tres-puntadas', name: 'Tres Puntadas', desc: 'Junta tres fichas iguales' },
+  { key: 'bloques', repo: 'flores-en-fila', name: 'Jardín Encajado', desc: 'Planta y cosecha filas de flores' },
+  { key: 'trio', repo: 'tres-puntadas', name: 'La Colcha del Pueblo', desc: 'Junta tres fichas iguales' },
   { key: 'sopa', repo: 'bibliobus-de-tilde', name: 'El Bibliobús de Tilde', desc: 'Busca las palabras escondidas' },
   { key: 'pinta', repo: 'bordado-secreto', name: 'Bordado Secreto', desc: 'Descubre el dibujo con los números' },
-  { key: 'ordena', repo: 'todo-en-su-sitio', name: 'Todo en su Sitio', desc: 'Ordena la casa antes de la visita' },
+  { key: 'ordena', repo: 'todo-en-su-sitio', name: 'La Casa Patas Arriba', desc: 'Ordena la casa antes de la visita' },
   { key: 'pompas', repo: 'pompas-de-palabras', name: 'Pompas de Palabras', desc: 'Junta las palabras de la misma familia' },
   { key: 'cinta', repo: 'cinta-de-la-merceria', name: 'La Cinta de la Mercería', desc: 'Borda el dibujo con los ovillos de la cinta' },
-  { key: 'huerto', repo: 'huerto-que-crece', name: 'El Huerto que Crece', desc: 'Junta plantas iguales y cumple los pedidos' },
-  { key: 'tornillos', repo: 'tornillos-y-tuercas', name: 'Tornillos y Tuercas', desc: 'Saca los tornillos y guárdalos por colores' },
-  { key: 'corro', repo: 'letras-en-corro', name: 'Letras en Corro', desc: 'Une las letras y llena el crucigrama' },
-  { key: 'diferencias', repo: 'siete-diferencias', name: 'Las Siete Diferencias', desc: 'Encuentra lo que cambia entre los dos dibujos' },
-  { key: 'solitario', repo: 'solitario-del-jardin', name: 'Solitario del Jardín', desc: 'Limpia el tablero carta a carta' },
-  { key: 'cuadros', repo: 'cuadros-escondidos', name: 'Cuadros Escondidos', desc: 'Descubre el dibujo con las pistas de números' },
+  { key: 'huerto', repo: 'huerto-que-crece', name: 'Semilla a Semilla', desc: 'Junta plantas iguales y cumple los pedidos' },
+  { key: 'tornillos', repo: 'tornillos-y-tuercas', name: 'El Taller de Tuerqui', desc: 'Saca los tornillos y guárdalos por colores' },
+  { key: 'corro', repo: 'letras-en-corro', name: 'La Ventolera de Letras', desc: 'Une las letras y llena el crucigrama' },
+  { key: 'diferencias', repo: 'siete-diferencias', name: 'Ojo de Lince', desc: 'Encuentra lo que cambia entre los dos dibujos' },
+  { key: 'solitario', repo: 'solitario-del-jardin', name: 'Baraja de las Estaciones', desc: 'Limpia el tablero carta a carta' },
+  { key: 'cuadros', repo: 'cuadros-escondidos', name: 'Casillas con Sorpresa', desc: 'Descubre el dibujo con las pistas de números' },
   { key: 'ovillos', repo: 'ovillos-liados', name: 'Ovillos Liados', desc: 'Desenreda la lana sin que se crucen los hilos' },
 ];
 const MODES = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
