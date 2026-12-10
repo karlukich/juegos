@@ -74,6 +74,7 @@ function deletePlayer(name) {
     if (get(g.key + '.current', null) === name) rest.length ? set(g.key + '.current', rest[0]) : LS.removeItem(g.key + '.current');
   }
   keys().filter(k => k.startsWith(`juegos.p.${name}.`)).forEach(k => LS.removeItem(k));
+  if (get('juegos.current', null) === name) LS.removeItem('juegos.current'); // si no, los juegos lo volverían a dar de alta
 }
 
 // ---- medallas del menú: se ganan entre todos los juegos y se guardan una vez conseguidas
@@ -101,6 +102,7 @@ const msg = t => { $('bkMsg').textContent = t };
 function render() {
   const players = allPlayers();
   if (!players.includes(who)) who = players.includes(get('juegos.current', '')) ? get('juegos.current', '') : players[0] || null;
+  if (who && get('juegos.current', null) !== who) set('juegos.current', who); // jugador por defecto al entrar en cualquier juego
   $('players').innerHTML = players.length
     ? players.map(n => `<button type="button" aria-pressed="${n === who}" data-p="${esc(n)}">${avatar(n)}${esc(n)}</button>`).join('')
     : '<p class="muted">Todavía no hay jugadores. Crea uno abajo, en «Jugador nuevo».</p>';
